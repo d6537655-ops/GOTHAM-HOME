@@ -38,14 +38,20 @@ jobs:
           echo "Найден проект в папке: $PROJECT_DIR"
           cd "$PROJECT_DIR"
 
-          # Добавляем импорт com.gothamhome.app.data.Target во все Kotlin-файлы, кроме Data.kt
+          # 1. Добавляем импорт com.gothamhome.app.data.Target во все Kotlin-файлы, кроме Data.kt
           find app/src/main/java -name "*.kt" ! -name "Data.kt" | while read FILE; do
             if ! grep -q "import com.gothamhome.app.data.Target" "$FILE"; then
               sed -i '/^package /a import com.gothamhome.app.data.Target' "$FILE"
             fi
           done
 
-          # Создаём недостающие drawable-ресурсы, если их нет
+          # 2. Добавляем недостающий импорт awaitClose в Location.kt
+          LOC_FILE="app/src/main/java/com/gothamhome/app/data/Location.kt"
+          if [ -f "$LOC_FILE" ] && ! grep -q "import kotlinx.coroutines.channels.awaitClose" "$LOC_FILE"; then
+            sed -i '/^package /a import kotlinx.coroutines.channels.awaitClose' "$LOC_FILE"
+          fi
+
+          # 3. Создаём недостающие drawable-ресурсы, если их нет
           DRAWABLE_DIR="app/src/main/res/drawable"
           mkdir -p "$DRAWABLE_DIR"
           NAMES=$(grep -rhoE '(R\.drawable\.|@drawable/)[a-zA-Z0-9_]+' app/src/main | sed -E 's/(R\.drawable\.|@drawable\/)//' | sort -u)
